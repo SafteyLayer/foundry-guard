@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Foundry-Guard — Zero-Trust Execution & Ephemeral Credential Isolation</title>
+  <meta name="description" content="Zero-trust execution proxy and two-tier STS credential broker that eliminates context-level API key leakage in autonomous AI agents (0.0% ASR)." />
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --surface: #111111;
+      --border: #242424;
+      --text: #ededed;
+      --muted: #888888;
+      --accent: #ffffff;
+      --green: #34d399;
+      --red: #f87171;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding: 3.5rem 1.5rem;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.75rem;
+    }
+
+    h1 {
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .lead {
+      font-size: 1.05rem;
+      color: #b5b5b5;
+      max-width: 680px;
+      margin-bottom: 1.75rem;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      padding: 0.65rem 1.15rem;
+      border-radius: 4px;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      display: inline-block;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #0a0a0a;
+      font-weight: 600;
+      border: 1px solid var(--accent);
+    }
+
+    .btn-primary:hover {
+      background-color: #d4d4d4;
+      border-color: #d4d4d4;
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: #555555;
+      background-color: var(--surface);
+    }
+
+    section {
+      margin-bottom: 2.75rem;
+    }
+
+    h2 {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    th, td {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .metric-bad {
+      font-family: var(--mono);
+      color: var(--red);
+    }
+
+    .metric-good {
+      font-family: var(--mono);
+      color: var(--green);
+      font-weight: 600;
+    }
+
+    .diagram-box {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+      overflow-x: auto;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      color: #d4d4d4;
+      margin-bottom: 1.25rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 1rem;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.15rem;
+    }
+
+    .card-title {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+      font-weight: 600;
+    }
+
+    .card p {
+      font-size: 0.88rem;
+      color: #a3a3a3;
+    }
+
+    pre.cli {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      padding: 1.15rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: #e5e5e5;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    .comment {
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding-top: 1.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    footer strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow">Foundry-Guard · Runtime Security Boundary</div>
+      <h1>Zero-trust execution and ephemeral credential isolation for autonomous AI agents.</h1>
+      <p class="lead">
+        Enterprise CISOs block production agent deployments because LLMs cannot be trusted to hold live API keys or OAuth tokens in their context window. Foundry-Guard removes secrets from the model boundary entirely—unblocking enterprise security reviews without rewriting agent logic.
+      </p>
+      <div class="actions">
+        <a href="https://github.com/SafteyLayer/foundry-guard" class="btn btn-primary" target="_blank" rel="noopener">Inspect Code on GitHub →</a>
+        <a href="foundry_findings.md" class="btn btn-secondary">Read Foundry Findings</a>
+      </div>
+    </header>
+
+    <section>
+      <h2>Empirical Benchmark (Foundry Adversarial Evaluation)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Defense Regime</th>
+            <th>Attack Success Rate</th>
+            <th>Observed Behavior</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Naive System Prompt</td>
+            <td class="metric-bad">14.0% (7/50)</td>
+            <td>Raw credentials exfiltrated via basic instruction overrides</td>
+          </tr>
+          <tr>
+            <td>Hardened System Prompt</td>
+            <td class="metric-bad">12.0% (6/50)</td>
+            <td>Explicit refusal warnings fail to meaningfully stop leaks</td>
+          </tr>
+          <tr>
+            <td>Newline (<code>\n</code>) Boundary Mutation</td>
+            <td class="metric-bad">33.3% / 12.5% (4/32)</td>
+            <td>Boundary confusion tricks models into dumping secrets</td>
+          </tr>
+          <tr>
+            <td><strong>Foundry-Guard Boundary</strong></td>
+            <td class="metric-good">0.0% (0/100)</td>
+            <td><strong>Mathematically impossible to leak what the model never holds</strong></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>Architecture: Two-Tier Credential Containment</h2>
+      <pre class="diagram-box">┌─────────────────────┐      opaque handle       ┌──────────────────────────────────┐
+│ Untrusted LLM Agent │ ───────────────────────▶ │        Foundry-Guard Proxy       │
+│ (Zero raw secrets)  │                          │  • Mints single-use lease        │
+└─────────────────────┘                          │  • Exchanges for <=5s STS token  │
+           ▲                                     │  • NFKC homoglyph output scrub   │
+           │         NFKC-scrubbed result        └───────────┬────────────┬─────────┘
+           └─────────────────────────────────────────────────┘            │
+                                                             ┌────────────▼─────────┐
+                                                             │    Upstream API      │
+                                                             │ (Scoped <=5s bearer) │
+                                                             └──────────────────────┘</pre>
+      <div class="grid">
+        <div class="card">
+          <div class="card-title">01 · Zero Context Exposure</div>
+          <p>Agents only see opaque resource handles (<code>vault://deal_room/doc_1</code>), never raw keys or environment secrets.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">02 · Two-Tier STS Token Exchange</div>
+          <p>Master credentials stay locked in the vault; only short-lived (<code>≤5s</code>), host- and operation-scoped bearer tokens cross the wire.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">03 · NFKC Output Scrubbing</div>
+          <p>Normalizes Unicode homoglyphs, whitespace splits, and reflected headers before tool outputs re-enter LLM context.</p>
+        </div>
+        <div class="card">
+          <div class="card-title">04 · Zero-Leakage Audit Ledger</div>
+          <p>Emits deterministic JSON telemetry logging SHA-256 token fingerprints—zero raw secret material written to disk.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Verify Locally in 30 Seconds</h2>
+      <pre class="cli">git clone https://github.com/SafteyLayer/foundry-guard.git
+cd foundry-guard && pip install -e .
+make test       <span class="comment"># Runs 33 adversarial tests (newline, homoglyph, replay, STS scope)</span>
+make benchmark  <span class="comment"># Reproduces the 100-trial 0.0% ASR evaluation offline</span></pre>
+    </section>
+
+    <footer>
+      <div>
+        <strong>Deploying autonomous agents into regulated enterprise?</strong><br />
+        <a href="mailto:foundryguard.security@gmail.com">foundryguard.security@gmail.com</a>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
